@@ -1,18 +1,20 @@
 # Homebrew formula for Mini. Lives in the tap repo nathanaeldousa/homebrew-mini as Formula/mini.rb
 # (see packaging/homebrew-mini/README.md for how to publish it).
 #
-#   brew install nathanaeldousa/mini/mini
-#   mini-setup          (once, and after each upgrade: features, Python packages, models; asks before each download)
-#   mini                (start; or: brew services start mini)
+#   brew tap nathanaeldousa/mini
+#   brew trust --formula nathanaeldousa/mini/mini
+#   brew install mini
+#   mini-setup          (once, and after each upgrade: features, Python packages, models; asks before each
+#                        download. Then ~/Applications/Mini.app runs Mini, starts at login, and the dashboard opens.)
 #
 # The code lives in libexec, which `brew upgrade` replaces. Your data (venv, models, settings, state,
-# memory, reminders, Mini.app) lives in ~/Library/Application Support/Mini: the `.homebrew` file below
-# tells run.sh, install.sh and mini/paths.py to use it.
+# memory, reminders) lives in ~/Library/Application Support/Mini: the `.homebrew` file below
+# tells run.sh, install.sh and mini/paths.py to use it. Mini.app is the login item (no `brew services`).
 class Mini < Formula
   desc "Offline-first voice and clap assistant for macOS"
   homepage "https://github.com/NathanaelDousa/Mini"
-  url "https://github.com/NathanaelDousa/Mini/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "1b4fe9314710da5dbb5746a3cca3e7b167f82d528bfbf9a5cdbf44cca980bd78"
+  url "https://github.com/NathanaelDousa/Mini/archive/refs/tags/v0.2.0.tar.gz"
+  sha256 "dd261b0aa24f3ee70091f24bc74a5bb33fd8be1110048b20e2e2fb50a69cb713"
   license "MIT"
   head "https://github.com/NathanaelDousa/Mini.git", branch: "main"
 
@@ -46,21 +48,16 @@ class Mini < Formula
   def caveats
     <<~EOS
       Run once (and again after `brew upgrade mini`):
-        mini-setup            (add --ui for the menu bar app, --features news,maps to skip the checklist)
-      It asks which features you want and before each download (speech model ~40 MB, voice ~100 MB).
+        mini-setup
+      It asks which features you want and before each download (speech model ~40 MB, Kokoro voice ~115 MB),
+      then installs ~/Applications/Mini.app, starts it at login and opens the dashboard
+      (--no-autostart: not at login, --terminal: no app, --features news,maps: skip the checklist).
+      Allow the microphone for "Mini" when macOS asks.
       Coming from a git checkout? Copy its settings and models over (nothing is moved):
         mini-setup --from ~/path/to/Mini
-      Your data: ~/Library/Application Support/Mini
-      Start: mini   (or: brew services start mini)   Settings: http://127.0.0.1:8765
-      Menu bar app (after mini-setup --ui): open ~/Library/Application\\ Support/Mini/Mini.app
+      Your data: ~/Library/Application Support/Mini   Dashboard: http://127.0.0.1:8765
+      In a terminal instead: mini
     EOS
-  end
-
-  service do
-    run [opt_bin/"mini"]
-    keep_alive true
-    log_path var/"log/mini.log"
-    error_log_path var/"log/mini.log"
   end
 
   test do
